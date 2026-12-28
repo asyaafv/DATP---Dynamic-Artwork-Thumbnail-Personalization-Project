@@ -1,0 +1,1 @@
+"""Dynamic Artwork & Thumbnail Personalization."""

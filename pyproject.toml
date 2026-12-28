@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datp"
+version = "0.1.0"
+description = "Dynamic artwork and thumbnail personalization with multimodal contextual bandits"
+requires-python = ">=3.10"
+dependencies = [
+  "torch>=2.4",
+  "transformers>=5",
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "pyarrow>=15",
+  "pillow>=10.1",
+  "aiohttp>=3.9",
+  "certifi",
+  "requests>=2.31",
+  "scikit-learn>=1.4",
+  "tqdm",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.110", "uvicorn>=0.29", "streamlit>=1.35", "httpx>=0.27"]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: needs internet access or model downloads", "gpu: needs a cuda device"]
+addopts = "-m 'not network and not gpu'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
