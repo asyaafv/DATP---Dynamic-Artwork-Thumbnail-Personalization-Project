@@ -131,7 +131,8 @@ colors = ["#338ced", "#e76624"] if dark else ["#257de0", "#f47230"]
 
 st.title("One movie, two viewers")
 st.write(
-    "The model picks the artwork each viewer is most likely to click, given what they watched."
+    "The model picks the artwork each viewer is most likely to click, given what they watched. "
+    "It was trained on simulated clicks."
 )
 
 try:
