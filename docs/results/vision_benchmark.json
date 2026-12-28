@@ -1,0 +1,80 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "device": "AMD Radeon RX 9070 XT",
+  "torch": "2.9.1+rocm7.13.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "batch_size": 256,
+  "num_workers": 4,
+  "warmup_batches": 10,
+  "images_per_model_repeat": 5120,
+  "images_per_end_to_end_repeat": 2048,
+  "model_only": {
+    "fp32": {
+      "max_abs_deviation_from_fp32": 0.0,
+      "min_cosine_to_fp32": 0.9999999999999996,
+      "p1_cosine_to_fp32": 0.9999999999999997,
+      "median_cosine_to_fp32": 1.0,
+      "median_images_per_s": 1051.042892177725,
+      "min_images_per_s": 1023.0042485845856,
+      "max_images_per_s": 1058.231743947085,
+      "repeats": 7
+    },
+    "fp32_compile": {
+      "error": "InductorError: LoweringException: ModuleNotFoundError: No module named 'triton'"
+    },
+    "fp16_autocast": {
+      "max_abs_deviation_from_fp32": 0.04377370700240135,
+      "min_cosine_to_fp32": 0.9847915196985532,
+      "p1_cosine_to_fp32": 0.999434745622249,
+      "median_cosine_to_fp32": 0.9999989186425176,
+      "median_images_per_s": 4137.5552882846805,
+      "min_images_per_s": 3949.6624774271327,
+      "max_images_per_s": 4195.266379340262,
+      "repeats": 7
+    },
+    "fp16_autocast_compile": {
+      "error": "InductorError: LoweringException: ModuleNotFoundError: No module named 'triton'"
+    },
+    "fp16_weights": {
+      "max_abs_deviation_from_fp32": 0.04423680901527405,
+      "min_cosine_to_fp32": 0.9848147833015094,
+      "p1_cosine_to_fp32": 0.9994015761244732,
+      "median_cosine_to_fp32": 0.9999978626527941,
+      "median_images_per_s": 4681.269973685346,
+      "min_images_per_s": 4649.381682180815,
+      "max_images_per_s": 4757.084850970599,
+      "repeats": 7
+    }
+  },
+  "end_to_end": {
+    "loading_only": {
+      "median_images_per_s": 1644.8821515828986,
+      "min_images_per_s": 1504.1182213420886,
+      "max_images_per_s": 1679.3387865924585,
+      "repeats": 7
+    },
+    "fp32": {
+      "median_images_per_s": 787.3007466940129,
+      "min_images_per_s": 741.169980241756,
+      "max_images_per_s": 807.9285882651155,
+      "repeats": 7
+    },
+    "fp16_autocast": {
+      "median_images_per_s": 1355.6209419075758,
+      "min_images_per_s": 1281.8406430484026,
+      "max_images_per_s": 1410.0892852286975,
+      "repeats": 7
+    }
+  },
+  "speedup_over_fp32": {
+    "model_only": {
+      "fp32_compile": null,
+      "fp16_autocast": 3.936618875478818,
+      "fp16_autocast_compile": null,
+      "fp16_weights": 4.453928577534942
+    },
+    "end_to_end": {
+      "fp16_autocast": 1.7218590832029814
+    }
+  }
+}
