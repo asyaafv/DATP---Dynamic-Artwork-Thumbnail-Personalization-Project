@@ -32,3 +32,20 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest -q
+      - name: Build the API image
+        run: docker build -t datp-api .
+      - name: Rank artwork through the container
+        run: |
+          root="$RUNNER_TEMP/tiny"
+          python -c "import sys; from datp.testing import make_tiny_dataset as f; f(sys.argv[1])" "$root"
+          python -m datp.training.train --root "$root" --device cpu --epochs 1
+          docker run -d --name api -p 127.0.0.1:8000:8000 \
+            -v "$root/data/processed:/srv/data/processed:ro" \
+            -v "$root/artifacts/model:/srv/artifacts/model:ro" datp-api
+          curl -fsS --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+          curl -fsS http://127.0.0.1:8000/rank -H "content-type: application/json" \
+            -d '{"history": [{"movie_id": 10}], "movie_ids": [20, 30]}' \
+            | python -c "import json, sys; r = json.load(sys.stdin); print(r); assert len(r['results']) == 2"
+      - name: Container logs
+        if: failure()
+        run: docker logs api

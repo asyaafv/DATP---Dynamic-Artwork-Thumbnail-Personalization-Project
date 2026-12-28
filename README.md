@@ -24,7 +24,7 @@ Held-out test period: 512,396 impressions, 4,013 users, 91% of whom never appear
 "True" values are read from the simulator. SNIPS sees only the logs, as a production system would.
 Intervals resample whole users, because impressions of one user are correlated.
 
-- **Personalization beats popularity** by 9.1% relative CTR.
+- **Personalization beats popularity** by 9.2% relative CTR.
 - **The gain over the simple baseline is small but repeatable:** 12.56-12.60% over three seeds, against
   12.26-12.34%.
 - **More elaborate training did not help.** On validation, plain log loss beat fine-tuning the last two
@@ -92,11 +92,12 @@ python -m datp.training.train --root . --loss bce --epochs 3 --amp bf16
 python -m datp.eval.evaluate --root . --split test
 
 python -m datp.serving.api --root .        # POST /rank
-streamlit run app/streamlit_app.py         # two viewers side by side
+streamlit run app/streamlit_app.py         # guided demo in four steps
 ```
 
 On Windows, keep the virtual environment at a short path: the ROCm libraries exceed the path limit in
-deeply nested folders. The `Dockerfile` for the API has not been built yet.
+deeply nested folders. The API's Docker image is built and
+smoke-tested on every push to `main`; the commands are at the top of the `Dockerfile`.
 
 ## Limitations
 

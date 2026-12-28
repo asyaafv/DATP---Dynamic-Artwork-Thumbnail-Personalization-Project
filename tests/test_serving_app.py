@@ -1,3 +1,4 @@
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -35,17 +36,53 @@ def run() -> AppTest:
     return AppTest.from_file(str(APP), default_timeout=60).run()
 
 
-def test_demo_renders_and_marks_placeholders(root):
+def click(app: AppTest, label: str) -> AppTest:
+    next(b for b in app.button if b.label.startswith(label)).click().run()
+    assert not app.exception and not app.error
+    return app
+
+
+def test_walkthrough_visits_every_step(root):
     app = run()
     assert not app.exception and not app.error
     assert "Placeholder images" in app.warning[0].value
     assert not any("TMDB" in c.value for c in app.caption)
-    assert len(app.metric) == 2
+    assert app.header[0].value == "Same movies, different artwork"
+    app.selectbox(key="kind_B").select("Real MovieLens user").run()
+    assert not app.exception
 
-    app.sidebar.toggle[0].set_value(False).run()
+    click(app, "Next")
+    assert app.header[0].value == "How one artwork gets picked"
+    assert app.selectbox(key="kind_B").value == "Real MovieLens user"
+    app.toggle(key="differ").set_value(False).run()
     assert not app.exception
-    app.sidebar.selectbox(key="kind_Viewer B").select("Real test user").run()
-    assert not app.exception
+
+    click(app, "Next")
+    assert "No evaluation report" in app.info[0].value
+
+    click(app, "Next")
+    assert app.selectbox(key="kind_B").value == "Real MovieLens user"  # survives step 3
+    click(app, "Rank artwork")
+    assert "ranked in" in app.success[0].value
+    click(app, "Back")
+
+
+def test_results_step_reads_the_report(root):
+    pol = {
+        "true_value": 0.1,
+        "top1_agreement": 0.3,
+        "snips": {"value": 0.1, "ci_bootstrap": [0.09, 0.11]},
+        "vs_default": {
+            "true_lift": 0.217,
+            "snips": {"lift": {"value": 0.24}, "lift_ci_bootstrap": [0.21, 0.27]},
+        },
+    }
+    names = ["default", "popularity", "baseline", "model", "oracle_best"]
+    policies = {n: pol | {"true_value": 0.1 + i / 100} for i, n in enumerate(names)}
+    report = {"impressions": 10, "users": 2, "top1_chance": 0.2, "policies": policies}
+    (root.reports / "evaluation.json").write_text(json.dumps(report))
+    app = click(click(run(), "Next"), "Next")
+    assert [m.value for m in app.metric] == ["+21.7%", "+18.2%", "30%"]
 
 
 def test_tmdb_attribution(root):
