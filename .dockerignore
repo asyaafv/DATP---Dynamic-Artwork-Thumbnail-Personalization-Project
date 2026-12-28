@@ -1,0 +1,6 @@
+# Allow-list: only what the image needs. Data and artifacts are mounted at run time.
+*
+!pyproject.toml
+!src/datp
+**/__pycache__
+**/*.py[cod]
